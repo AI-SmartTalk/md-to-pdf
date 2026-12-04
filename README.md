@@ -333,8 +333,10 @@ curl -X POST http://localhost:8000/api/convert \
 Merging to `master` only runs CI. `make release` (patch), `make release-minor` or
 `make release-major`, from an up-to-date `master`, pushes a `vX.Y.Z` tag that runs
 `.github/workflows/deploy.yml`. Redeploy or roll back: `gh workflow run deploy.yml --ref vX.Y.Z`.
+While the repository variable `CORE_DEPLOY_ENABLED` is not `true`, the tag delivers to the old VPS
+through `deploy-legacy.yml`; once it is, to the shared core VPS ([deploy/CORE-MIGRATION.md](deploy/CORE-MIGRATION.md)).
 
-The workflow SSHes into the VPS, syncs the repository to the tagged commit, writes `.env` from a secret, then runs
+The legacy workflow SSHes into the VPS, syncs the repository to the tagged commit, writes `.env` from a secret, then runs
 `deploy/bootstrap.sh` — which builds, switches over, waits for the health probe and
 **rolls back to the previous image if the new one does not answer**.
 
