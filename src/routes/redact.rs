@@ -466,7 +466,8 @@ impl PageText {
     }
 
     fn mark(&self, span: (usize, usize), marked: &mut [bool]) {
-        for &word in self.owner.iter().take(span.1).skip(span.0) {
+        let end = span.1.min(self.owner.len());
+        for &word in self.owner.get(span.0..end).unwrap_or_default() {
             if word != NO_WORD {
                 marked[word] = true;
             }

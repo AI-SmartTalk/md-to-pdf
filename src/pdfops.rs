@@ -154,7 +154,7 @@ pub fn rasterize(
             .iter()
             .find(|candidate| candidate.page == number)
             .cloned()
-            .unwrap_or_else(|| PageBox {
+            .unwrap_or(PageBox {
                 page: number,
                 width: width_px as f32 * 72.0 / dpi as f32,
                 height: height_px as f32 * 72.0 / dpi as f32,
