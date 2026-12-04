@@ -328,10 +328,13 @@ curl -X POST http://localhost:8000/api/convert \
 
 ## 🔧 Deployment
 
-### Continuous deployment
+### Livrer
 
-Every merge to `master` deploys to production. The workflow SSHes into the VPS,
-syncs the repository to the merged commit, writes `.env` from a secret, then runs
+Merging to `master` only runs CI. `make release` (patch), `make release-minor` or
+`make release-major`, from an up-to-date `master`, pushes a `vX.Y.Z` tag that runs
+`.github/workflows/deploy.yml`. Redeploy or roll back: `gh workflow run deploy.yml --ref vX.Y.Z`.
+
+The workflow SSHes into the VPS, syncs the repository to the tagged commit, writes `.env` from a secret, then runs
 `deploy/bootstrap.sh` — which builds, switches over, waits for the health probe and
 **rolls back to the previous image if the new one does not answer**.
 
@@ -364,7 +367,7 @@ connection is refused, along with what to check.
 run if it does not contain a non-empty `API_KEY=`, since writing it as-is would take the
 service down. Keys it does not carry are read from the `.env` already on the VPS and
 carried over, so nothing set once is ever lost — the previous behaviour overwrote the file
-wholesale and a variable added by hand disappeared at the next merge to `master`, which
+wholesale and a variable added by hand disappeared at the next deploy, which
 already cost a debugging session.
 
 Deploying twice in a row therefore yields a byte-identical `.env`, and a fresh host with no

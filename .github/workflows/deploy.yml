@@ -1,8 +1,7 @@
 name: deploy
 
-# Tout merge sur master part en production. Le workflow est rejouable à
-# l'identique : `workflow_dispatch` permet de redéployer l'état courant de
-# master sans nouveau commit.
+# Le merge sur master ne livre rien : `make release` pose le tag vX.Y.Z qui lance
+# ce workflow. Redéployer ou revenir en arrière : gh workflow run deploy.yml --ref vX.Y.Z
 #
 # Secrets attendus (Settings → Secrets and variables → Actions) :
 #   PDF_SSH_KEY   clé privée SSH ayant accès au VPS
@@ -16,8 +15,7 @@ name: deploy
 
 on:
   push:
-    branches:
-      - master
+    tags: ['v*']
   workflow_dispatch:
 
 concurrency:
@@ -30,6 +28,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: La version est sur master
+        run: |
+          [[ "$GITHUB_REF" == refs/tags/v* ]] || { echo "::error::lancer depuis un tag : --ref vX.Y.Z"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master || { echo "::error::$GITHUB_REF_NAME n'est pas sur master"; exit 1; }
 
       # Un secret manquant doit arrêter le workflow avant qu'il ne touche au
       # VPS, pas au milieu d'un déploiement à moitié appliqué.
