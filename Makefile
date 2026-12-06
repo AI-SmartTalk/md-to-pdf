@@ -131,7 +131,8 @@ release-patch release-minor release-major: release-%:
 	COUNT=$$(git log --no-merges --oneline $$RANGE | wc -l | tr -d ' '); \
 	if [ "$$COUNT" = "0" ]; then echo "✗ Aucun commit depuis $$LAST_LABEL — rien à livrer."; exit 1; fi; \
 	echo ""; echo "  $$LAST_LABEL → $$NEW   ($$BUMP, $$COUNT commits)"; echo ""; \
-	git log --no-merges --pretty='    %s' $$RANGE; echo ""; \
+	git --no-pager log --no-merges --max-count=30 --pretty='    %s' $$RANGE; \
+	TOTAL=$$(git rev-list --no-merges --count $$RANGE); if [ "$$TOTAL" -gt 30 ]; then echo "    … et $$((TOTAL-30)) commits plus anciens (liste complète : git log --oneline $$RANGE)"; fi; echo ""; \
 	printf "→ Créer et pousser le tag %s ? Cela DÉCLENCHE LE DÉPLOIEMENT DE md-to-pdf EN PRODUCTION. [y/N] " "$$NEW"; \
 	read ANS; \
 	case "$$ANS" in y|Y|yes|YES) ;; *) echo "Annulé."; exit 1;; esac; \
